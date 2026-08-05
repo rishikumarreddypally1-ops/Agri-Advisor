@@ -1,0 +1,9 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "PoFZ_uK6d286dGx3QXFz3"
+uri = "file://AI_Agriculture_MegaPrompt.md"
+type = "text"
+title = "AI Agriculture Crop Advisory Assistant — Master Prompt"
+description = "Complete production-grade Mega Prompt for building the AI-Powered Agriculture Crop Advisory Assistant. Paste directly into Cursor, Claude Code, Replit Agent, or Bolt to generate the full application."

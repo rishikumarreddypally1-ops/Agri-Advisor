@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "AgriAdvisor"
+description = "AI-Powered Agriculture Crop Advisory Assistant. Farmers and agronomists submit their farm context, crop details, and field observations through a multi-step wizard. Google Gemini AI analyzes the data and returns structured diagnostic reports with treatment plans, fertilization schedules, and monitoring guidance. Advisories are saved to a per-user history and can be followed up with Q&A."
+version = "1.0.0"
+id = "artifacts/agri-advisor"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19143
+
+[services.development]
+run = "pnpm --filter @workspace/agri-advisor run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/agri-advisor", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/agri-advisor/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19143"
+BASE_PATH = "/"

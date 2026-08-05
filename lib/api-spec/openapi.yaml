@@ -3,13 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AgriAdvisor - AI-Powered Agriculture Crop Advisory Assistant API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication and user management
+  - name: farms
+    description: Farm profile management
+  - name: advisories
+    description: AI crop advisory generation and management
+  - name: followups
+    description: Advisory follow-up Q&A
+  - name: crops
+    description: Crop knowledge base
+  - name: dashboard
+    description: Dashboard stats and summaries
+
 paths:
   /healthz:
     get:
@@ -24,13 +37,1197 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ───────────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateMe
+      tags: [auth]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── FARMS ──────────────────────────────────────────────────────────
+  /farms:
+    get:
+      operationId: listFarms
+      tags: [farms]
+      summary: List user's farm profiles
+      responses:
+        "200":
+          description: List of farms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Farm"
+    post:
+      operationId: createFarm
+      tags: [farms]
+      summary: Create a farm profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FarmInput"
+      responses:
+        "201":
+          description: Farm created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Farm"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /farms/{id}:
+    get:
+      operationId: getFarm
+      tags: [farms]
+      summary: Get a single farm profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Farm profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Farm"
+        "404":
+          description: Farm not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateFarm
+      tags: [farms]
+      summary: Update a farm profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FarmUpdate"
+      responses:
+        "200":
+          description: Updated farm
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Farm"
+        "404":
+          description: Farm not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteFarm
+      tags: [farms]
+      summary: Delete a farm profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: Farm deleted
+        "404":
+          description: Farm not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /farms/{id}/set-primary:
+    patch:
+      operationId: setFarmPrimary
+      tags: [farms]
+      summary: Set farm as primary
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Farm set as primary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Farm"
+        "404":
+          description: Farm not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── ADVISORIES ─────────────────────────────────────────────────────
+  /advisories:
+    get:
+      operationId: listAdvisories
+      tags: [advisories]
+      summary: List user's advisories
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: number
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: number
+            default: 20
+        - name: cropType
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: urgency
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of advisories
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvisoryListResponse"
+    post:
+      operationId: createAdvisory
+      tags: [advisories]
+      summary: Create and generate a new advisory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvisoryInput"
+      responses:
+        "201":
+          description: Advisory generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Advisory"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /advisories/{id}:
+    get:
+      operationId: getAdvisory
+      tags: [advisories]
+      summary: Get a single advisory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Advisory detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Advisory"
+        "404":
+          description: Advisory not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteAdvisory
+      tags: [advisories]
+      summary: Delete an advisory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: Advisory deleted
+        "404":
+          description: Advisory not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /advisories/{id}/status:
+    patch:
+      operationId: updateAdvisoryStatus
+      tags: [advisories]
+      summary: Update advisory status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvisoryStatusUpdate"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Advisory"
+        "404":
+          description: Advisory not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /advisories/{id}/share:
+    post:
+      operationId: shareAdvisory
+      tags: [advisories]
+      summary: Enable sharing for an advisory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Share token returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShareResponse"
+        "404":
+          description: Advisory not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: unshareAdvisory
+      tags: [advisories]
+      summary: Disable sharing for an advisory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Sharing disabled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "404":
+          description: Advisory not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /advisory/share/{token}:
+    get:
+      operationId: getSharedAdvisory
+      tags: [advisories]
+      summary: Get public shared advisory (no auth)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Shared advisory (public, no PII)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedAdvisory"
+        "404":
+          description: Advisory not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── FOLLOW-UPS ─────────────────────────────────────────────────────
+  /advisories/{id}/followups:
+    get:
+      operationId: listFollowups
+      tags: [followups]
+      summary: List follow-up Q&As for an advisory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: List of follow-ups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Followup"
+    post:
+      operationId: createFollowup
+      tags: [followups]
+      summary: Ask a follow-up question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FollowupInput"
+      responses:
+        "201":
+          description: Follow-up answered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Followup"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /advisories/{id}/followups/{fid}:
+    delete:
+      operationId: deleteFollowup
+      tags: [followups]
+      summary: Delete a follow-up
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+        - name: fid
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: Follow-up deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── CROPS ──────────────────────────────────────────────────────────
+  /crops:
+    get:
+      operationId: listCrops
+      tags: [crops]
+      summary: List crops in knowledge base
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of crops
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CropSummary"
+
+  /crops/{slug}:
+    get:
+      operationId: getCrop
+      tags: [crops]
+      summary: Get crop detail with AI tips
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Crop detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Crop"
+        "404":
+          description: Crop not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── DASHBOARD ──────────────────────────────────────────────────────
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get user dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent:
+    get:
+      operationId: getRecentAdvisories
+      tags: [dashboard]
+      summary: Get 5 most recent advisories
+      responses:
+        "200":
+          description: Recent advisories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdvisorySummary"
+
+  /dashboard/crop-breakdown:
+    get:
+      operationId: getCropBreakdown
+      tags: [dashboard]
+      summary: Get advisory count grouped by crop type
+      responses:
+        "200":
+          description: Crop breakdown data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CropBreakdownItem"
+
+  /dashboard/severity-breakdown:
+    get:
+      operationId: getSeverityBreakdown
+      tags: [dashboard]
+      summary: Get advisory count grouped by severity rating
+      responses:
+        "200":
+          description: Severity breakdown data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SeverityBreakdownItem"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    # ─── AUTH SCHEMAS ─────────────────────────────────────────────────
+    RegisterInput:
+      type: object
+      required: [email, password, fullName]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+          minLength: 8
+        fullName:
+          type: string
+          minLength: 2
+        role:
+          type: string
+          enum: [farmer, agronomist]
+          default: farmer
+        preferredLanguage:
+          type: string
+          default: en
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, email, fullName, role, preferredLanguage, createdAt]
+      properties:
+        id:
+          type: number
+        email:
+          type: string
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [farmer, agronomist, admin]
+        preferredLanguage:
+          type: string
+        phoneNumber:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        lastLoginAt:
+          type: ["string", "null"]
+
+    UserUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+        phoneNumber:
+          type: ["string", "null"]
+        preferredLanguage:
+          type: string
+
+    # ─── FARM SCHEMAS ─────────────────────────────────────────────────
+    Farm:
+      type: object
+      required: [id, userId, farmName, country, farmSizeHectares, soilType, waterSource, farmingMethod, isPrimary, createdAt]
+      properties:
+        id:
+          type: number
+        userId:
+          type: number
+        farmName:
+          type: string
+        country:
+          type: string
+        region:
+          type: ["string", "null"]
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        farmSizeHectares:
+          type: number
+        soilType:
+          type: string
+        waterSource:
+          type: string
+        farmingMethod:
+          type: string
+        isPrimary:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    FarmInput:
+      type: object
+      required: [farmName, country, farmSizeHectares, soilType, waterSource, farmingMethod]
+      properties:
+        farmName:
+          type: string
+          minLength: 2
+        country:
+          type: string
+        region:
+          type: string
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        farmSizeHectares:
+          type: number
+          minimum: 0.1
+        soilType:
+          type: string
+          enum: [clay, sandy, loam, silt, sandy_loam, clay_loam, peat, chalky, unknown]
+        waterSource:
+          type: string
+          enum: [rain_fed, irrigation_river, irrigation_borehole, irrigation_dam, mixed, none]
+        farmingMethod:
+          type: string
+          enum: [conventional, organic, integrated, agroforestry, hydroponic]
+        isPrimary:
+          type: boolean
+          default: false
+
+    FarmUpdate:
+      type: object
+      properties:
+        farmName:
+          type: string
+        country:
+          type: string
+        region:
+          type: ["string", "null"]
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        farmSizeHectares:
+          type: number
+        soilType:
+          type: string
+        waterSource:
+          type: string
+        farmingMethod:
+          type: string
+        isPrimary:
+          type: boolean
+
+    # ─── ADVISORY SCHEMAS ─────────────────────────────────────────────
+    Advisory:
+      type: object
+      required: [id, userId, cropType, growthStage, country, advisoryGoals, urgencyLevel, status, createdAt]
+      properties:
+        id:
+          type: number
+        userId:
+          type: number
+        farmId:
+          type: ["number", "null"]
+        cropType:
+          type: string
+        cropVariety:
+          type: ["string", "null"]
+        growthStage:
+          type: string
+        country:
+          type: string
+        region:
+          type: ["string", "null"]
+        advisoryGoals:
+          type: array
+          items:
+            type: string
+        urgencyLevel:
+          type: string
+        preferredLanguage:
+          type: string
+        severityRating:
+          type: ["number", "null"]
+        diagnosisSummary:
+          type: ["string", "null"]
+        advisoryOutput:
+          description: Structured AI JSON output
+        advisoryMarkdown:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, generating, generated, failed, reviewed, acted]
+        isShared:
+          type: boolean
+        shareToken:
+          type: ["string", "null"]
+        modelUsed:
+          type: ["string", "null"]
+        totalTokens:
+          type: ["number", "null"]
+        generationLatencyMs:
+          type: ["number", "null"]
+        inputData:
+          description: Full wizard input snapshot
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    AdvisorySummary:
+      type: object
+      required: [id, cropType, growthStage, urgencyLevel, status, createdAt]
+      properties:
+        id:
+          type: number
+        cropType:
+          type: string
+        growthStage:
+          type: string
+        country:
+          type: string
+        advisoryGoals:
+          type: array
+          items:
+            type: string
+        urgencyLevel:
+          type: string
+        severityRating:
+          type: ["number", "null"]
+        diagnosisSummary:
+          type: ["string", "null"]
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    AdvisoryListResponse:
+      type: object
+      required: [advisories, total, page, limit]
+      properties:
+        advisories:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdvisorySummary"
+        total:
+          type: number
+        page:
+          type: number
+        limit:
+          type: number
+
+    AdvisoryInput:
+      type: object
+      required: [cropType, growthStage, country, farmSizeHectares, soilType, waterSource, farmingMethod, symptomsDescription, affectedAreaPercent, symptomOnsetDate, temperatureMinCelsius, temperatureMaxCelsius, rainfallLast30DaysMm, humidityPercent, irrigationMethod, advisoryGoals, urgencyLevel, plantingDate]
+      properties:
+        farmId:
+          type: ["number", "null"]
+        farmName:
+          type: string
+        country:
+          type: string
+        region:
+          type: ["string", "null"]
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        farmSizeHectares:
+          type: number
+        soilType:
+          type: string
+        waterSource:
+          type: string
+        farmingMethod:
+          type: string
+        cropType:
+          type: string
+        cropVariety:
+          type: ["string", "null"]
+        plantingDate:
+          type: string
+        growthStage:
+          type: string
+          enum: [seed, germination, seedling, vegetative, flowering, fruiting, maturity, harvest_ready, post_harvest]
+        areaUnderCropHectares:
+          type: number
+        symptomsDescription:
+          type: string
+          minLength: 20
+        affectedAreaPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        symptomOnsetDate:
+          type: string
+        observedPestsOrDiseases:
+          type: array
+          items:
+            type: string
+        additionalObservations:
+          type: ["string", "null"]
+        temperatureMinCelsius:
+          type: number
+        temperatureMaxCelsius:
+          type: number
+        rainfallLast30DaysMm:
+          type: number
+        humidityPercent:
+          type: number
+        irrigationMethod:
+          type: string
+          enum: [drip, sprinkler, flood, furrow, center_pivot, none]
+        lastFertilizerType:
+          type: ["string", "null"]
+        lastFertilizerDate:
+          type: ["string", "null"]
+        lastFertilizerAmountKgPerHa:
+          type: ["number", "null"]
+        advisoryGoals:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        urgencyLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        preferredLanguage:
+          type: string
+          default: en
+        additionalContext:
+          type: ["string", "null"]
+
+    AdvisoryStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [reviewed, acted]
+
+    ShareResponse:
+      type: object
+      required: [shareToken, shareUrl]
+      properties:
+        shareToken:
+          type: string
+        shareUrl:
+          type: string
+
+    SharedAdvisory:
+      type: object
+      required: [id, cropType, growthStage, severityRating, createdAt]
+      properties:
+        id:
+          type: number
+        cropType:
+          type: string
+        growthStage:
+          type: string
+        country:
+          type: string
+        severityRating:
+          type: ["number", "null"]
+        diagnosisSummary:
+          type: ["string", "null"]
+        advisoryOutput:
+          description: Structured AI JSON output (public fields only)
+        advisoryMarkdown:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    # ─── FOLLOW-UP SCHEMAS ────────────────────────────────────────────
+    Followup:
+      type: object
+      required: [id, advisoryId, question, status, createdAt]
+      properties:
+        id:
+          type: number
+        advisoryId:
+          type: number
+        question:
+          type: string
+        answer:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, generating, answered, failed]
+        createdAt:
+          type: string
+          format: date-time
+
+    FollowupInput:
+      type: object
+      required: [question]
+      properties:
+        question:
+          type: string
+          minLength: 10
+          maxLength: 1000
+
+    # ─── CROP SCHEMAS ─────────────────────────────────────────────────
+    CropSummary:
+      type: object
+      required: [id, slug, commonName, category]
+      properties:
+        id:
+          type: number
+        slug:
+          type: string
+        commonName:
+          type: string
+        scientificName:
+          type: ["string", "null"]
+        category:
+          type: string
+        idealTemperatureMin:
+          type: ["number", "null"]
+        idealTemperatureMax:
+          type: ["number", "null"]
+        growthDurationDaysMin:
+          type: ["number", "null"]
+        growthDurationDaysMax:
+          type: ["number", "null"]
+
+    Crop:
+      type: object
+      required: [id, slug, commonName, category]
+      properties:
+        id:
+          type: number
+        slug:
+          type: string
+        commonName:
+          type: string
+        scientificName:
+          type: ["string", "null"]
+        family:
+          type: ["string", "null"]
+        category:
+          type: string
+        originRegion:
+          type: ["string", "null"]
+        growthDurationDaysMin:
+          type: ["number", "null"]
+        growthDurationDaysMax:
+          type: ["number", "null"]
+        idealTemperatureMin:
+          type: ["number", "null"]
+        idealTemperatureMax:
+          type: ["number", "null"]
+        idealRainfallMmMin:
+          type: ["number", "null"]
+        idealRainfallMmMax:
+          type: ["number", "null"]
+        idealSoilTypes:
+          type: array
+          items:
+            type: string
+        idealPhMin:
+          type: ["number", "null"]
+        idealPhMax:
+          type: ["number", "null"]
+        commonDiseases:
+          type: array
+          items:
+            type: string
+        commonPests:
+          type: array
+          items:
+            type: string
+        aiGrowingTips:
+          type: ["string", "null"]
+
+    # ─── DASHBOARD SCHEMAS ────────────────────────────────────────────
+    DashboardStats:
+      type: object
+      required: [totalAdvisories, totalFarms, uniqueCrops, criticalAdvisories, generatedThisMonth]
+      properties:
+        totalAdvisories:
+          type: number
+        totalFarms:
+          type: number
+        uniqueCrops:
+          type: number
+        criticalAdvisories:
+          type: number
+        generatedThisMonth:
+          type: number
+        lastAdvisoryAt:
+          type: ["string", "null"]
+
+    CropBreakdownItem:
+      type: object
+      required: [cropType, count]
+      properties:
+        cropType:
+          type: string
+        count:
+          type: number
+
+    SeverityBreakdownItem:
+      type: object
+      required: [severity, label, count]
+      properties:
+        severity:
+          type: number
+        label:
+          type: string
+        count:
+          type: number
